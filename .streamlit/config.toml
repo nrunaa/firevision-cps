@@ -1,0 +1,10 @@
+[server]
+# Batas ukuran file upload (MB)
+maxUploadSize = 10
+
+[theme]
+base = "dark"
+primaryColor = "#3E8A55"
+backgroundColor = "#15130F"
+secondaryBackgroundColor = "#1F1C17"
+textColor = "#F2ECE1"

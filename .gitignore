@@ -1,0 +1,16 @@
+# Lingkungan virtual
+.venv/
+venv/
+# Cache Python
+__pycache__/
+*.pyc
+# File model (disimpan di Hugging Face, bukan GitHub)
+*.keras
+*.h5
+# Kredensial
+.env
+.streamlit/secrets.toml
+# Lain-lain
+.DS_Store
+.ipynb_checkpoints/
+

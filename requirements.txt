@@ -1,0 +1,6 @@
+streamlit==1.68.0
+huggingface_hub
+pillow
+numpy
+# GANTI "x.xx.x" dengan versi TensorFlow saat training (dari print(tf.__version__))
+tensorflow-cpu==x.xx.x
