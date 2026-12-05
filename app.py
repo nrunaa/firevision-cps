@@ -1,8 +1,3 @@
-"""
-FireVision
-Klasifikasi foto lokasi hutan: Fire, No Fire, Smoke, SmokeFire.
-"""
-
 import html as htmllib
 import io
 import json
@@ -55,7 +50,7 @@ DEFAULT_STYLE = CLASS_STYLE["Smoke"]
 # batas ukuran gambar untuk Pillow
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 
-st.set_page_config(page_title="FireVision", page_icon="🔥", layout="wide")
+st.set_page_config(page_title="FireVision", page_icon="🌲", layout="wide")
 
 
 # ============================================================
