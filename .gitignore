@@ -4,7 +4,7 @@ venv/
 # Cache Python
 __pycache__/
 *.pyc
-# File model (disimpan di Hugging Face, bukan GitHub)
+# File model
 *.keras
 *.h5
 # Kredensial

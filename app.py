@@ -1,11 +1,6 @@
 """
-FireVision - Aplikasi Streamlit
+FireVision
 Klasifikasi foto lokasi hutan: Fire, No Fire, Smoke, SmokeFire.
-
-Tampilan mengikuti desain Figma (tema gelap, dua kolom).
-
-Cara menjalankan lokal:
-    streamlit run app.py
 """
 
 import html as htmllib
@@ -17,26 +12,25 @@ import streamlit as st
 from PIL import Image, ImageOps
 
 # ============================================================
-# 1. PENGATURAN — sesuaikan dengan teman yang pegang model
+# 1. PENGATURAN
 # ============================================================
-HF_REPO_ID = "username/firevision-model"   # GANTI: nama repo Hugging Face
-MODEL_FILENAME = "firevision.keras"        # GANTI: nama file model di repo itu
-CLASSES_FILENAME = "class_names.json"      # file daftar urutan kelas (opsional)
+HF_REPO_ID = "username/firevision-model"
+MODEL_FILENAME = "firevision.keras"
+CLASSES_FILENAME = "class_names.json"
 
-# Urutan kelas WAJIB sama persis dengan urutan saat training
+# urutan kelas mengikuti urutan saat training
 DEFAULT_CLASS_NAMES = ["Fire", "No Fire", "Smoke", "SmokeFire"]
 
-IMG_SIZE = (224, 224)        # GANTI kalau ukuran input model berbeda
-CONFIDENCE_THRESHOLD = 0.70  # di bawah ini dianggap "tidak yakin"
-MAX_PIXELS = 40_000_000      # batas ukuran gambar (40 megapiksel)
+IMG_SIZE = (224, 224)
+CONFIDENCE_THRESHOLD = 0.70  # di bawah ini dianggap tidak yakin
+MAX_PIXELS = 40_000_000      # 40 megapiksel
 
-# Mode demo: True = pakai prediksi acak (selama model belum jadi).
-# Ubah ke False setelah model sudah ada di Hugging Face.
+# True = prediksi acak, dipakai selama model belum tersedia
 DEMO_MODE = True
 
-# Isi panel "Tentang model" (ganti kalau model sudah jadi)
-MODEL_ARCH = "Belum ditentukan"       # contoh: "MobileNetV2"
-MODEL_ACCURACY = "Belum ditentukan"   # contoh: "94,5%"
+# info untuk panel "Tentang model"
+MODEL_ARCH = "Belum ditentukan"
+MODEL_ACCURACY = "Belum ditentukan"
 
 DATASET_NAME = "Forest Fire Image Classification Dataset"
 DATASET_URL = "https://www.kaggle.com/datasets/obulisainaren/forest-fire-c4"
@@ -49,7 +43,7 @@ CLASS_INFO = {
     "SmokeFire": "Terdapat api dan asap secara bersamaan.",
 }
 
-# Warna tiap kelas: teks, latar kartu, garis kartu, bar peluang
+# warna tiap kelas: teks, latar, garis, bar
 CLASS_STYLE = {
     "Fire": {"text": "#F5A25D", "bg": "#3A2A1C", "border": "#6B4A2C", "bar": "#F0A060"},
     "SmokeFire": {"text": "#F4978E", "bg": "#3A2320", "border": "#6B3A33", "bar": "#E5766B"},
@@ -58,17 +52,17 @@ CLASS_STYLE = {
 }
 DEFAULT_STYLE = CLASS_STYLE["Smoke"]
 
-# Batas aman untuk Pillow agar gambar raksasa tidak membuat aplikasi crash
+# batas ukuran gambar untuk Pillow
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 
 st.set_page_config(page_title="FireVision", page_icon="🔥", layout="wide")
 
 
 # ============================================================
-# 2. TAMPILAN: CSS (warna, kartu, bar, dll.)
+# 2. CSS
 # ============================================================
 def squash(text):
-    """Rapatkan HTML/CSS jadi satu baris supaya tidak dibaca sebagai markdown."""
+    """Gabung HTML/CSS jadi satu baris agar tidak terbaca sebagai markdown."""
     return "".join(line.strip() for line in text.splitlines())
 
 
@@ -166,12 +160,12 @@ st.markdown(f"<style>{squash(CSS)}</style>", unsafe_allow_html=True)
 # 3. FUNGSI BANTU TAMPILAN
 # ============================================================
 def fmt_pct(p):
-    """0.912 -> '91,2%' (koma desimal ala Indonesia)."""
+    """0.912 -> '91,2%'"""
     return f"{p * 100:.1f}".replace(".", ",") + "%"
 
 
 def notice(kind, text):
-    """Kotak pesan: kind = 'error', 'warn', atau 'info'."""
+    """Kotak pesan: error, warn, atau info."""
     colors = {
         "error": ("#3A2220", "#7A3B35", "#F6C4BD"),
         "warn": ("#3A311C", "#7A6530", "#F2DDA0"),
@@ -196,18 +190,18 @@ def info_card(title, inner, icon=""):
 
 
 # ============================================================
-# 4. MEMUAT MODEL (hanya sekali, berkat @st.cache_resource)
+# 4. MEMUAT MODEL
 # ============================================================
 @st.cache_resource(show_spinner="Memuat model dari Hugging Face...")
 def load_model_and_classes():
-    """Mengunduh model + daftar kelas dari Hugging Face Hub."""
+    """Unduh model dan daftar kelas dari Hugging Face Hub."""
     import tensorflow as tf
     from huggingface_hub import hf_hub_download
 
     model_path = hf_hub_download(repo_id=HF_REPO_ID, filename=MODEL_FILENAME)
     model = tf.keras.models.load_model(model_path)
 
-    # Coba ambil daftar kelas dari repo; kalau tidak ada, pakai default
+    # kalau class_names.json tidak ada, pakai urutan default
     try:
         classes_path = hf_hub_download(repo_id=HF_REPO_ID, filename=CLASSES_FILENAME)
         with open(classes_path, "r", encoding="utf-8") as f:
@@ -232,10 +226,7 @@ UNREADABLE = (
 
 
 def read_image(uploaded_file):
-    """
-    Membuka file upload dengan aman.
-    Mengembalikan (gambar_RGB, pesan_error). Salah satunya None.
-    """
+    """Buka file upload. Hasil: (gambar_rgb, pesan_error), salah satunya None."""
     try:
         img = Image.open(io.BytesIO(uploaded_file.getvalue()))
     except Image.DecompressionBombError:
@@ -246,7 +237,7 @@ def read_image(uploaded_file):
     if img.format not in ("JPEG", "PNG"):
         return None, "Format file harus JPG atau PNG."
 
-    # Cek ukuran sebelum gambar benar-benar dimuat ke memori
+    # cek ukuran sebelum gambar dimuat ke memori
     if img.width * img.height > MAX_PIXELS:
         return None, TOO_BIG
 
@@ -257,10 +248,10 @@ def read_image(uploaded_file):
     except Exception:
         return None, UNREADABLE
 
-    # Putar sesuai orientasi kamera (foto HP sering tersimpan miring)
+    # rotasi sesuai EXIF (foto HP)
     img = ImageOps.exif_transpose(img)
 
-    # Konversi ke RGB: RGBA (transparan), grayscale (L), palet (P), dll.
+    # konversi RGBA / grayscale / palet ke RGB
     if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
         img = img.convert("RGBA")
         background = Image.new("RGB", img.size, (255, 255, 255))
@@ -273,20 +264,14 @@ def read_image(uploaded_file):
 
 
 def preprocess(img):
-    """
-    Ubah gambar menjadi array siap masuk model.
-    PENTING: samakan dengan preprocessing saat training!
-    - Kalau model sudah punya layer Rescaling / preprocess_input di dalamnya,
-      cukup kirim nilai 0-255 (seperti di bawah).
-    - Kalau tidak, tambahkan normalisasi yang sama, misalnya: arr = arr / 255.0
-    """
+    """Resize ke IMG_SIZE dan ubah ke array (1, H, W, 3), nilai 0-255."""
     img = img.resize(IMG_SIZE)
     arr = np.asarray(img, dtype=np.float32)
-    return np.expand_dims(arr, axis=0)  # bentuk (1, tinggi, lebar, 3)
+    return np.expand_dims(arr, axis=0)
 
 
 def predict(img, model, class_names):
-    """Mengembalikan dict {nama_kelas: peluang}."""
+    """Hasil: {nama_kelas: peluang}."""
     if DEMO_MODE:
         rng = np.random.default_rng()
         probs = rng.dirichlet(np.ones(len(class_names)))
@@ -296,7 +281,7 @@ def predict(img, model, class_names):
 
 
 # ============================================================
-# 6. MEMUAT MODEL & STATE
+# 6. STATE & LOAD MODEL
 # ============================================================
 if "uploader_key" not in st.session_state:
     st.session_state.uploader_key = 0   # dinaikkan untuk mengosongkan uploader
@@ -390,7 +375,7 @@ with col_main:
                 probs = predict(img, model, class_names)
             st.session_state.result = {"file": file_key, "probs": probs}
 
-    # Hasil lama dibuang kalau fotonya sudah berganti atau dihapus
+    # reset hasil kalau foto berganti / dihapus
     result = st.session_state.result
     if result is not None and result["file"] != file_key:
         st.session_state.result = None
@@ -465,7 +450,7 @@ with col_main:
             st.markdown(f'<div class="note">{note}</div>', unsafe_allow_html=True)
 
 # ------------------------------------------------------------
-# Kolom kanan: informasi model, data, keterbatasan
+# Kolom kanan: info model, data, keterbatasan
 # ------------------------------------------------------------
 ICON_MODEL = (
     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
