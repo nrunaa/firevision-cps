@@ -133,7 +133,10 @@ button[kind="primary"]:hover, button[data-testid="stBaseButton-primary"]:hover {
 .callout {background: #243629; border: 1px solid #3C6247; border-radius: 12px; padding: 1.15rem 1.3rem; color: #CDEBD0; font-size: .85rem; line-height: 1.6;}
 .callout b {display: block; margin-bottom: .3rem; color: #E4F6E6;}
 
-.footer {margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #38322A; font-size: .8rem; color: #B9AA91;}
+.footer {margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #38322A; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: .8rem; color: #B9AA91;}
+.footer-label {font-weight: 600; color: #9BE0A4; margin-right: 2px;}
+.footer-names {display: flex; flex-wrap: wrap; gap: 6px 8px;}
+.footer-names span {background: #1F1C17; border: 1px solid #38322A; border-radius: 999px; padding: 3px 11px; color: #D8CDBA;}
 
 @media (max-width: 640px) {
   .block-container {padding: 1rem .9rem 2rem;}
@@ -502,6 +505,17 @@ with col_side:
     )
 
 st.markdown(
-    '<div class="footer">Cyber Academy Divisi Artificial Intelligence, CPS Laboratory</div>',
+    squash(
+        """
+        <div class="footer">
+        <span class="footer-label">Anggota</span>
+        <div class="footer-names">
+        <span>Rainda Akmal Ghazali</span>
+        <span>Nahdah Runa Musyaffa</span>
+        <span>Nafidhiya Alistiani</span>
+        </div>
+        </div>
+        """
+    ),
     unsafe_allow_html=True,
 )
