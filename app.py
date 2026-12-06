@@ -133,10 +133,12 @@ button[kind="primary"]:hover, button[data-testid="stBaseButton-primary"]:hover {
 .callout {background: #243629; border: 1px solid #3C6247; border-radius: 12px; padding: 1.15rem 1.3rem; color: #CDEBD0; font-size: .85rem; line-height: 1.6;}
 .callout b {display: block; margin-bottom: .3rem; color: #E4F6E6;}
 
-.footer {margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #38322A; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: .8rem; color: #B9AA91;}
-.footer-label {font-weight: 600; color: #9BE0A4; margin-right: 2px;}
-.footer-names {display: flex; flex-wrap: wrap; gap: 6px 8px;}
-.footer-names span {background: #1F1C17; border: 1px solid #38322A; border-radius: 999px; padding: 3px 11px; color: #D8CDBA;}
+.footer {margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid #38322A; display: flex; justify-content: space-between; align-items: center; gap: 16px 24px; flex-wrap: wrap;}
+.footer-brand {display: flex; align-items: center; gap: 12px;}
+.footer-logo {width: 38px; height: 38px; flex-shrink: 0; border-radius: 10px; background: #2F5D3A; border: 1px solid #4A8A5C; display: flex; align-items: center; justify-content: center;}
+.footer-name {font-size: 1.05rem; font-weight: 700; color: #F2ECE1; line-height: 1.2;}
+.footer-sub {font-size: .78rem; color: #B9AA91; margin-top: 2px;}
+.footer-names {display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: .84rem; color: #D8CDBA; text-align: right; line-height: 1.4;}
 
 @media (max-width: 640px) {
   .block-container {padding: 1rem .9rem 2rem;}
@@ -149,6 +151,8 @@ button[kind="primary"]:hover, button[data-testid="stBaseButton-primary"]:hover {
   .result {padding: 1.05rem 1.1rem;}
   .result-class {font-size: 2.25rem;}
   .prob-row {grid-template-columns: 80px 1fr 50px; gap: 10px;}
+  .footer {flex-direction: column; align-items: flex-start; gap: 14px;}
+  .footer-names {align-items: flex-start; text-align: left;}
 }
 """
 st.markdown(f"<style>{squash(CSS)}</style>", unsafe_allow_html=True)
@@ -325,11 +329,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-if DEMO_MODE:
-    st.markdown(
-        notice("warn", "Mode demo aktif: hasil di bawah ini acak, bukan dari model asli."),
-        unsafe_allow_html=True,
-    )
+st.markdown(
+    notice(
+        "warn",
+        "Aplikasi ini mengenali 4 kondisi dari satu foto hutan: Fire (ada api), "
+        "Smoke (ada asap), SmokeFire (api dan asap), dan No Fire (tidak ada keduanya). "
+        "Unggah foto di bawah, lalu hasil dan tingkat keyakinannya muncul.",
+    ),
+    unsafe_allow_html=True,
+)
 
 col_main, col_side = st.columns([1.7, 1], gap="large")
 
@@ -506,9 +514,15 @@ with col_side:
 
 st.markdown(
     squash(
-        """
+        f"""
         <div class="footer">
-        <span class="footer-label">Anggota</span>
+        <div class="footer-brand">
+        <div class="footer-logo">{LOGO}</div>
+        <div>
+        <div class="footer-name">FireVision</div>
+        <div class="footer-sub">Deteksi dini kebakaran hutan</div>
+        </div>
+        </div>
         <div class="footer-names">
         <span>Rainda Akmal Ghazali</span>
         <span>Nahdah Runa Musyaffa</span>
