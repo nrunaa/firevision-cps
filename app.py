@@ -9,33 +9,35 @@ from PIL import Image, ImageOps
 # ============================================================
 # 1. PENGATURAN
 # ============================================================
-HF_REPO_ID = "username/firevision-model"
-MODEL_FILENAME = "firevision.keras"
+HF_REPO_ID = "nrunaa/firevision-model"
+MODEL_FILENAME = "best_model.keras"
 CLASSES_FILENAME = "class_names.json"
 
 # urutan kelas mengikuti urutan saat training
-DEFAULT_CLASS_NAMES = ["Fire", "No Fire", "Smoke", "SmokeFire"]
+DEFAULT_CLASS_NAMES = ["Fire", "No Fire", "Smoke",]
+
+# nama kelas dari model -> nama yang tampil di web
+DISPLAY_NAMES = {"fire": "Fire", "nofire": "No Fire", "smoke": "Smoke"}
 
 IMG_SIZE = (224, 224)
 CONFIDENCE_THRESHOLD = 0.70  # di bawah ini dianggap tidak yakin
 MAX_PIXELS = 40_000_000      # 40 megapiksel
 
 # True = prediksi acak, dipakai selama model belum tersedia
-DEMO_MODE = True
+DEMO_MODE = False
 
 # info untuk panel "Tentang model"
-MODEL_ARCH = "Belum ditentukan"
-MODEL_ACCURACY = "Belum ditentukan"
+MODEL_ARCH = "MobileNetV2 (transfer learning)"
+MODEL_ACCURACY = "83,0% (data uji)"
 
 DATASET_NAME = "Forest Fire Image Classification Dataset"
 DATASET_URL = "https://www.kaggle.com/datasets/obulisainaren/forest-fire-c4"
 DATASET_AUTHOR = "obulisainaren"
 
 CLASS_INFO = {
-    "Fire": "Terdapat api yang terlihat jelas.",
+    "Fire": "Terdapat api yang terlihat, dengan atau tanpa asap.",
     "No Fire": "Kondisi hutan normal tanpa tanda kebakaran.",
     "Smoke": "Terdapat asap tanpa api yang terlihat.",
-    "SmokeFire": "Terdapat api dan asap secara bersamaan.",
 }
 
 # warna tiap kelas: teks, latar, garis, bar
@@ -266,9 +268,15 @@ def read_image(uploaded_file):
 
 
 def preprocess(img):
-    """Resize ke IMG_SIZE dan ubah ke array (1, H, W, 3), nilai 0-255."""
-    img = img.resize(IMG_SIZE)
+    """Crop persegi di tengah, resize ke IMG_SIZE, hasil (1, H, W, 3) nilai 0-255."""
+    import tensorflow as tf
+
+    w, h = img.size
+    s = min(w, h)
+    left, top = (w - s) // 2, (h - s) // 2
+    img = img.crop((left, top, left + s, top + s))
     arr = np.asarray(img, dtype=np.float32)
+    arr = tf.image.resize(arr, IMG_SIZE).numpy()
     return np.expand_dims(arr, axis=0)
 
 
@@ -279,7 +287,8 @@ def predict(img, model, class_names):
         probs = rng.dirichlet(np.ones(len(class_names)))
     else:
         probs = model.predict(preprocess(img), verbose=0)[0]
-    return {name: float(p) for name, p in zip(class_names, probs)}
+    return {DISPLAY_NAMES.get(name, name): float(p) for name, p in zip(class_names, probs)}
+
 
 
 # ============================================================
@@ -331,10 +340,8 @@ st.markdown(
 
 st.markdown(
     notice(
-        "warn",
-        "Aplikasi ini mengenali 4 kondisi dari satu foto hutan: Fire (ada api), "
-        "Smoke (ada asap), SmokeFire (api dan asap), dan No Fire (tidak ada keduanya). "
-        "Unggah foto di bawah, lalu hasil dan tingkat keyakinannya muncul.",
+        "Aplikasi ini mengenali 3 kondisi dari satu foto hutan: Fire (ada api, dengan atau "
+        "tanpa asap), Smoke (ada asap tanpa api), dan No Fire (tidak ada keduanya). "
     ),
     unsafe_allow_html=True,
 )
@@ -493,10 +500,11 @@ with col_side:
     )
     card_limit = info_card(
         "Keterbatasan",
-        "<ul>"
-        "<li>Kabut atau awan bisa terbaca sebagai asap.</li>"
-        "<li>Foto malam belum teruji.</li>"
-        "<li>Model hanya mengenal empat kelas.</li>"
+        "<ul>",
+        "<li>Model hanya mengenal tiga kelas. Api yang disertai asap (SmokeFire) digolongkan sebagai Fire.</li>",
+        "<li>Asap dengan nyala api kecil bisa terbaca sebagai Smoke.</li>",
+        "<li>Akurasi lebih rendah pada foto yang tidak berbentuk persegi.</li>",
+        "<li>Kabut atau awan bisa terbaca sebagai asap. Foto malam belum teruji.</li>",
         "</ul>",
         icon=ICON_WARN,
     )

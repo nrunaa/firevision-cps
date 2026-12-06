@@ -1,5 +1,6 @@
 streamlit==1.68.0
+tensorflow==2.21.0
+keras==3.13.2
 huggingface_hub
 pillow
 numpy
-# tensorflow-cpu  (aktif setelah model tersedia)
