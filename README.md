@@ -155,7 +155,7 @@ firevision-cps/
 ## Tautan terkait
 
 - 🤗 **Hugging Face Hub:** https://huggingface.co/nrunaa/firevision-model
-- 💼 **Postingan LinkedIn:** `[isi tautan postingan LinkedIn]`
+- 💼 **Postingan LinkedIn:** https://lnkd.in/p/gQpS7qfp
 - 🌐 **Aplikasi Streamlit:** https://firevision-app.streamlit.app
 
 ---
