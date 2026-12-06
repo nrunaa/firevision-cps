@@ -14,7 +14,7 @@ MODEL_FILENAME = "best_model.keras"
 CLASSES_FILENAME = "class_names.json"
 
 # urutan kelas mengikuti urutan saat training
-DEFAULT_CLASS_NAMES = ["Fire", "No Fire", "Smoke",]
+DEFAULT_CLASS_NAMES = ["fire", "nofire", "smoke"]
 
 # nama kelas dari model -> nama yang tampil di web
 DISPLAY_NAMES = {"fire": "Fire", "nofire": "No Fire", "smoke": "Smoke"}
@@ -43,7 +43,6 @@ CLASS_INFO = {
 # warna tiap kelas: teks, latar, garis, bar
 CLASS_STYLE = {
     "Fire": {"text": "#F5A25D", "bg": "#3A2A1C", "border": "#6B4A2C", "bar": "#F0A060"},
-    "SmokeFire": {"text": "#F4978E", "bg": "#3A2320", "border": "#6B3A33", "bar": "#E5766B"},
     "Smoke": {"text": "#D6C8B2", "bg": "#2D2A25", "border": "#555046", "bar": "#C9BBA6"},
     "No Fire": {"text": "#8FD39B", "bg": "#1F3024", "border": "#3C6247", "bar": "#7DBF86"},
 }
@@ -303,12 +302,13 @@ model, class_names = None, DEFAULT_CLASS_NAMES
 if not DEMO_MODE:
     try:
         model, class_names = load_model_and_classes()
-    except Exception:
+    except Exception as e:
         st.markdown(
             notice(
                 "error",
                 "Model belum bisa dimuat dari Hugging Face. "
-                "Periksa nama repo dan nama file model, lalu muat ulang halaman.",
+                "Periksa nama repo dan nama file model, lalu muat ulang halaman. "
+                f"(Detail: {type(e).__name__}: {e})",
             ),
             unsafe_allow_html=True,
         )
@@ -340,8 +340,10 @@ st.markdown(
 
 st.markdown(
     notice(
+        "info",
         "Aplikasi ini mengenali 3 kondisi dari satu foto hutan: Fire (ada api, dengan atau "
         "tanpa asap), Smoke (ada asap tanpa api), dan No Fire (tidak ada keduanya). "
+        "Unggah foto di bawah, lalu hasil dan tingkat keyakinannya muncul.",
     ),
     unsafe_allow_html=True,
 )
@@ -500,11 +502,11 @@ with col_side:
     )
     card_limit = info_card(
         "Keterbatasan",
-        "<ul>",
-        "<li>Model hanya mengenal tiga kelas. Api yang disertai asap (SmokeFire) digolongkan sebagai Fire.</li>",
-        "<li>Asap dengan nyala api kecil bisa terbaca sebagai Smoke.</li>",
-        "<li>Akurasi lebih rendah pada foto yang tidak berbentuk persegi.</li>",
-        "<li>Kabut atau awan bisa terbaca sebagai asap. Foto malam belum teruji.</li>",
+        "<ul>"
+        "<li>Model hanya mengenal tiga kelas. Api yang disertai asap (SmokeFire) digolongkan sebagai Fire.</li>"
+        "<li>Asap dengan nyala api kecil bisa terbaca sebagai Smoke.</li>"
+        "<li>Akurasi lebih rendah pada foto yang tidak berbentuk persegi.</li>"
+        "<li>Kabut atau awan bisa terbaca sebagai asap. Foto malam belum teruji.</li>"
         "</ul>",
         icon=ICON_WARN,
     )
